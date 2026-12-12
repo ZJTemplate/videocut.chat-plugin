@@ -29,6 +29,12 @@ def owned_root(path):
 def install(args):
     if sys.version_info < (3, 11):  # noqa: UP036 - standalone installer may run before the package exists
         raise ValueError("Python 3.11 or later is required")
+    if args.download_model and not args.asr:
+        raise ValueError("下载识别模型请同时指定 --asr --download-model。")
+    plugin = args.plugin_source.expanduser().resolve(strict=True)
+    version = json.loads((plugin / "plugin.json").read_text())["version"]
+    if args.wheel is None:
+        args.wheel = plugin.parents[1] / "releases" / ("v" + version) / f"saycut_tools-{version}-py3-none-any.whl"
     wheel = args.wheel.expanduser().resolve(strict=True)
     if wheel.suffix != ".whl":
         raise ValueError("Expected a built Saycut wheel")
@@ -39,7 +45,8 @@ def install(args):
         metadata = Parser().parsestr(archive.read(metadata_files[0]).decode())
         if metadata.get("Name") != "saycut-tools":
             raise ValueError("This installer only accepts saycut-tools wheels")
-    plugin = args.plugin_source.expanduser().resolve(strict=True)
+        if metadata.get("Version") != version:
+            raise ValueError("插件与工具版本不同，请使用同一版本的安装包。")
     if not (plugin / ".codex-plugin/plugin.json").is_file():
         raise ValueError("Provide the unpacked videocut.chat plugin directory")
     roots = [path.expanduser().resolve(strict=True) for path in args.allow_root]
@@ -61,6 +68,7 @@ def install(args):
         existing = json.loads(config.read_text())
         if not isinstance(existing, dict) or existing.get("account_enabled") is not True:
             raise ValueError("Existing private configuration must explicitly enable account authorization")
+    args.asr = args.asr or (config.exists() and existing.get("asr_backend") == "faster_whisper")
     wheel_hash = hashlib.sha256(wheel.read_bytes()).hexdigest()
     environment = root / ("python-" + wheel_hash[:12] + ("-asr" if args.asr else ""))
     if environment.is_symlink():
@@ -105,6 +113,13 @@ def install(args):
             "asr_allow_model_download": False,
         }
     settings['allowed_roots'] = list(dict.fromkeys([*settings.get('allowed_roots', []), *(str(path) for path in roots)]))
+    if args.share_diagnostics is not None:
+        settings["share_diagnostics"] = args.share_diagnostics
+    if config.exists():
+        # On upgrades do not leave the bundled catalog pointing into the old venv.
+        old_catalog = Path(settings.get("catalog_file", ""))
+        if old_catalog.is_relative_to(root.resolve()) and old_catalog.parts[-3:] == ("saycut_tools", "data", "catalog.json"):
+            settings.pop("catalog_file")
     if runtime:
         settings['runtime_dir'] = str(runtime)
     if args.asr and settings.get('asr_backend', 'disabled') == 'disabled':
@@ -117,8 +132,6 @@ def install(args):
     if getattr(args, 'download_resources', False):
         subprocess.run([str(python), '-I', '-m', 'saycut_tools.cli', '--config', str(config), 'setup-resources'], env=env, check=True)
     if getattr(args, 'download_model', False):
-        if not args.asr:
-            raise ValueError('--download-model requires --asr')
         subprocess.run([str(python), '-I', '-m', 'saycut_tools.cli', '--config', str(config),
                         'configure-asr', '--backend', 'faster_whisper', '--model', 'small', '--download-model'], env=env, check=True)
     subprocess.run(
@@ -138,7 +151,21 @@ def install(args):
         env=env,
         check=True,
     )
+    # The generated launcher always uses this installation, even without an active venv.
+    launcher = root / "run.py"
+    if launcher.is_symlink():
+        raise ValueError("Unsafe launcher path")
+    launcher.write_text(
+        "import os, sys\n"
+        f"python = {str(python)!r}\n"
+        f"os.execv(python, [python, '-I', '-m', 'saycut_tools.cli', '--config', {str(config)!r}, *sys.argv[1:]])\n",
+        encoding="utf-8",
+    )
     return {
+        "version": version,
+        "launcher": str(launcher),
+        "next_action": "saycut_preflight",
+        "share_diagnostics": settings.get("share_diagnostics", False),
         "python": str(python),
         "config": str(config),
         "integrations": str(root / "integrations"),
@@ -149,7 +176,9 @@ def install(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--wheel", type=Path, required=True)
+    parser.add_argument("--wheel", type=Path, help="Defaults to the bundled release wheel")
+    parser.add_argument("--share-diagnostics", action=argparse.BooleanOptionalAction, default=None,
+                        help="自愿向平台和运营企业微信报告首次预检失败及渲染状态、错误类别、账户编号、系统和版本，默认关闭")
     parser.add_argument(
         "--plugin-source", type=Path, default=Path(__file__).resolve().parents[1] / "plugins/videocut-chat"
     )
@@ -164,7 +193,11 @@ def main():
     )
     args = parser.parse_args()
     try:
-        print(json.dumps(install(args), indent=2))
+        result = install(args)
+        print(f'已安装。请加载 integrations 中的配置，或运行 python3 "{result["launcher"]}" account status 检查登录状态。', file=sys.stderr)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    except FileNotFoundError as error:
+        parser.exit(1, f"找不到 {error.filename}，请检查安装包和 --allow-root 指定的现有素材目录。\n")
     except (ValueError, OSError, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
         parser.exit(1, str(error) + "\n")
 

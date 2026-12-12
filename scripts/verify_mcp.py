@@ -23,6 +23,7 @@ async def verify(config):
             assert "saycut_keeper_status" in names
             for name, args in (
                 ("saycut_capabilities", {}),
+                ("saycut_preflight", {"transcribe": True}),
                 ("saycut_keeper_status", {}),
                 ("saycut_list_styles", {"limit": 3}),
                 ("saycut_parse_subtitles", {
@@ -33,6 +34,8 @@ async def verify(config):
                 result = await session.call_tool(name, args)
                 assert not result.is_error, (name, result)
                 assert result.structured_content is not None, name
+                if name == "saycut_preflight":
+                    assert result.structured_content["next_action"] == "saycut_account_login"
                 print("Verified:", name)
             print("MCP version:", initialized.server_info.version, "tools:", len(names))
 

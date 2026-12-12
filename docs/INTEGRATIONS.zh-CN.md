@@ -20,7 +20,7 @@ MCP 提供工具，skill 提供使用流程。支持插件的宿主可安装 `<i
 
 只安装 skill 时，完整目录为 `plugins/videocut-chat/skills/videocut-chat-video`，需保留 `references` 和 `assets`。Codex 支持将该目录放入 `~/.agents/skills/`；MCP 仍需单独配置。[Codex 官方 skill 文档](https://learn.chatgpt.com/docs/build-skills)
 
-重新打开会话，确认 `saycut_capabilities` 可见。原始下载包里的通用 `saycut-tools` 命令依赖宿主 PATH，本地使用优先选择安装器生成的配置。
+重新打开会话，确认 `saycut_preflight` 可见。原始 ZIP 不启动 MCP，请加载安装器生成的配置或插件。
 
 ## WorkBuddy
 
@@ -107,6 +107,7 @@ curl --fail http://127.0.0.1:8765/v1/tools/saycut_capabilities \
 
 | 操作 | 工具 |
 | --- | --- |
+| 按任务预检（本地） | `saycut_preflight`，自动字幕传 `transcribe=true`，已有字幕传 `false` |
 | 检查环境与账户 | `saycut_capabilities`、`saycut_account_status` |
 | 查找样式与预览 | `saycut_list_styles`、`saycut_get_style` |
 | 导入字幕 | `saycut_parse_subtitles` |

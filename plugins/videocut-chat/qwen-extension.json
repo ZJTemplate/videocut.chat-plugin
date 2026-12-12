@@ -1,14 +1,6 @@
 {
   "name": "videocut-chat",
-  "version": "0.3.3",
-  "mcpServers": {
-    "videocut-chat": {
-      "command": "saycut-tools",
-      "args": [
-        "mcp"
-      ]
-    }
-  },
+  "version": "0.3.4",
   "skills": "skills",
   "description": "视频剪辑、字幕花字与本地或云端渲染，交付成片与可编辑工程。"
 }

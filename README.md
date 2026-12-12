@@ -37,33 +37,40 @@
 
 ## 快速开始
 
-当前发布：**[v0.3.3](https://github.com/ZJTemplate/videocut.chat-plugin/releases/tag/v0.3.3)**。本地安装需要 Python 3.11+；渲染需要平台账户及对应权益。安装器可下载私有 FFmpeg / ffprobe，无需先安装系统 FFmpeg。
+当前发布：**[v0.3.4](https://github.com/ZJTemplate/videocut.chat-plugin/releases/tag/v0.3.4)**。本地安装需要 Python 3.11+；渲染需要平台账户及对应权益。安装器可下载私有 FFmpeg / ffprobe，无需先安装系统 FFmpeg。
 
-### 1. 安装
+### 1. 选择字幕来源
+
+如果已经在助手里安装了 skill，可以直接说「请检查本地剪辑环境，帮我给这个视频自动加中文字幕」。首次使用时，助手会引导你确认素材目录、下载模型并完成授权。
+
+手动安装时，先进入仓库。下面以 macOS / Linux 为例。
 
 ```bash
-git clone https://github.com/ZJTemplate/videocut.chat-plugin.git
+git clone --depth 1 https://github.com/ZJTemplate/videocut.chat-plugin.git
 cd videocut.chat-plugin
 python3 scripts/verify_release.py
-python3 scripts/install_isolated.py \
-  --wheel releases/v0.3.3/saycut_tools-0.3.3-py3-none-any.whl \
-  --allow-root "/你的素材目录" \
-  --download-resources
 ```
 
-将素材目录替换为已存在的绝对路径。安装器会创建私有环境，并输出 `python`、`config`、`integrations` 三个路径。需要本地语音识别时，再加 `--asr --download-model`；已有字幕无需下载识别模型。
-
-### 2. 接入并授权
-
-按[接入文档](docs/INTEGRATIONS.zh-CN.md)使用 `integrations` 中生成的宿主配置和插件，重新打开会话。先运行 `saycut_capabilities` 检查环境，再按工具返回的链接完成账户授权。
-
-也可以在终端使用安装器输出的路径登录：
+**从视频语音生成字幕**，用下面这条命令安装本地识别模型。请把路径换成视频所在的已有目录。
 
 ```bash
-"<python>" -I -m saycut_tools.cli --config "<config>" account login
+python3 scripts/install_isolated.py --allow-root "/你的素材目录" --download-resources --asr --download-model
 ```
 
-只使用云端 MCP 时，可直接连接 `https://mcp.zjtemplate.com/mcp` 并完成 OAuth 授权，无需安装本地渲染运行时。见[云端接入](docs/INTEGRATIONS.zh-CN.md#云端-mcp)。
+**已有 SRT、VTT 或 ASS 字幕**，省去 `--asr --download-model` 即可。
+
+### 2. 登录并检查
+
+```bash
+python3 ~/.local/share/saycut-plugin/run.py account login
+python3 ~/.local/share/saycut-plugin/run.py call saycut_preflight --json '{"transcribe":true}'
+```
+
+在浏览器确认登录。已有字幕时把 `true` 改成 `false`。预检返回 `ready` 和下一步提示。已登录无需重复授权。
+
+按[宿主接入说明](docs/INTEGRATIONS.zh-CN.md)加载安装器生成的配置或插件，重开会话。原始 ZIP 仅提供 skill 和预览，安装器会为本机生成 MCP 配置。
+
+只使用云端时，直接连接 [云端 MCP](docs/INTEGRATIONS.zh-CN.md#云端-mcp) 并完成 OAuth 授权。
 
 ### 3. 开始剪辑
 
@@ -92,7 +99,7 @@ python3 scripts/install_isolated.py \
 - [安装、授权与升级](docs/INSTALL.zh-CN.md)
 - [接入配置与常用工具](docs/INTEGRATIONS.zh-CN.md)
 - [字幕样式与参数](plugins/videocut-chat/skills/videocut-chat-video/references/caption-styling.md)
-- [版本变更](CHANGELOG.md) · [下载与校验文件](releases/v0.3.3/)
+- [版本变更](CHANGELOG.md) · [下载与校验文件](releases/v0.3.4/)
 
 本地渲染需要 SDK 授权；云端处理需要单独的云端授权。服务端更新与本地 skill 安装包分别发布，旧安装需按升级文档更新。本仓库未声明开源许可证，运行时与平台服务的使用受相应授权约束。
 
