@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import venv
@@ -24,6 +25,23 @@ def owned_root(path):
     if not marker.exists():
         marker.write_text("saycut-runtime-v1\n")
     return path
+
+
+def create_environment(environment, asr):
+    # On newer Python versions ASR dependencies can lack prebuilt wheels.
+    if asr and sys.version_info >= (3, 15):
+        for version in ("3.11", "3.12", "3.13"):
+            command = ["py", "-" + version] if os.name == "nt" else ["python" + version]
+            if not shutil.which(command[0]):
+                continue
+            check = "import sys; sys.exit('%d.%d' % sys.version_info[:2] != " + repr(version) + ")"
+            if subprocess.run([*command, "-I", "-c", check], stderr=subprocess.DEVNULL).returncode:
+                continue
+            print(f"本地识别将使用已安装的 Python {version} 创建隔离环境。", flush=True)
+            subprocess.run([*command, "-I", "-m", "venv", str(environment)], check=True)
+            return
+        print("未找到 Python 3.11–3.13，继续使用当前 Python。如识别依赖安装失败，请用 Python 3.11 重试。", flush=True)
+    venv.EnvBuilder(with_pip=True).create(environment)
 
 
 def install(args):
@@ -73,7 +91,8 @@ def install(args):
     environment = root / ("python-" + wheel_hash[:12] + ("-asr" if args.asr else ""))
     if environment.is_symlink():
         raise ValueError("The private Python environment cannot be a symbolic link")
-    venv.EnvBuilder(with_pip=True).create(environment)
+    if not (environment / "pyvenv.cfg").exists():
+        create_environment(environment, args.asr)
     python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     env = {
         key: value

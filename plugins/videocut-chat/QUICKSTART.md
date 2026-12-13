@@ -1,6 +1,8 @@
 # 快速开始
 
-当前插件版本：**0.3.4**。
+当前插件版本：**0.3.5**。
+
+试试说「只预览当前工程第 4 到 9 秒，保留原工程。确认后再导出全片，检查音轨和竖屏字幕位置。」片段预览和成片检查需要本地 MCP。
 
 1. 从[公开仓库](https://github.com/ZJTemplate/videocut.chat-plugin)获取源码及 wheel，按[安装文档](https://github.com/ZJTemplate/videocut.chat-plugin/blob/main/docs/INSTALL.zh-CN.md)运行隔离安装器。
 2. 用安装器生成的 `integrations` 配置或插件接入宿主，重新打开会话。

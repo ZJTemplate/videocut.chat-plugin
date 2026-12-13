@@ -20,7 +20,7 @@ async def verify(config):
             initialized = await session.initialize()
             tools = await session.list_tools()
             names = {tool.name for tool in tools.tools}
-            assert "saycut_keeper_status" in names
+            assert {"saycut_keeper_status", "saycut_preview_project", "saycut_review_render"} <= names
             for name, args in (
                 ("saycut_capabilities", {}),
                 ("saycut_preflight", {"transcribe": True}),
@@ -34,6 +34,8 @@ async def verify(config):
                 result = await session.call_tool(name, args)
                 assert not result.is_error, (name, result)
                 assert result.structured_content is not None, name
+                if name == "saycut_capabilities":
+                    assert {"local_preview", "local_render_review"} <= set(result.structured_content["features"])
                 if name == "saycut_preflight":
                     assert result.structured_content["next_action"] == "saycut_account_login"
                 print("Verified:", name)

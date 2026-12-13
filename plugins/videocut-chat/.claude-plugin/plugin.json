@@ -1,6 +1,6 @@
 {
   "name": "videocut-chat",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "视频剪辑、字幕花字与本地或云端渲染，交付成片与可编辑工程。",
   "author": {
     "name": "videocut.chat"

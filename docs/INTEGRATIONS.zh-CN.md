@@ -113,10 +113,23 @@ curl --fail http://127.0.0.1:8765/v1/tools/saycut_capabilities \
 | 导入字幕 | `saycut_parse_subtitles` |
 | 创建、读取和修改工程 | `saycut_create_project`、`saycut_get_project`、`saycut_edit_project`、`saycut_update_project` |
 | 调整字幕样式 | `saycut_inspect_caption_style`、`saycut_style_captions` |
+| 本地片段预览与检查 | `saycut_preview_project`、`saycut_review_render` |
 | 渲染与查询 | `saycut_render_video`、`saycut_render_project`、`saycut_get_job`、`saycut_cancel_job` |
 | 网页微调与保存 | `saycut_editor_handoff`、`saycut_save_to_edit` |
 
 工具保留 `saycut_*` 名称以兼容已有集成。参数以当前服务返回的 schema 为准。
+
+### 在本地预览一段修改
+
+使用 0.3.5 的本地 stdio MCP 或 CLI。先从 `saycut_get_project` 读取工程 ID、修订号和时长，再调用 `saycut_preview_project`。例如预览第 4 到第 9 秒，替换示例中的工程 ID 和修订号。
+
+```json
+{"project_id":"project_example","revision":2,"start":4,"end":9,"idempotency_key":"preview-v2-4-9"}
+```
+
+时间单位为秒，包含起点，截止到终点前，区间至少一帧。重试复用原键，换区间或修订号时换新键。通过 `saycut_get_job` 查询进度。预览只生成 MP4，不修改修订版。切在字幕中间可能重启动效，检查入场时请包含整句。
+
+成功后用 `saycut_review_render` 并传入该任务的 `job_id`。返回的 `inspect_seconds` 相对本次输出的开头，供抽帧复核。音轨存在仍可能静音，字幕遮挡和音画同步需要看样片。需要可编辑工程时，用 `saycut_render_project` 导出全片。云端 MCP 和 REST 暂未提供这两个本地工具。
 
 ## 工程交接
 

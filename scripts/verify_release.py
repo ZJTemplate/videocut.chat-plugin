@@ -48,6 +48,9 @@ def main():
                 for manifest in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", "qwen-extension.json"):
                     if json.loads(archive.read(prefix + manifest))["version"] != version:
                         raise ValueError("Plugin version mismatch: " + manifest)
+                skill = archive.read(prefix + "skills/videocut-chat-video/SKILL.md").decode()
+                if not re.search(r'(?m)^  version: "' + re.escape(version) + r'"$', skill):
+                    raise ValueError("Skill version mismatch")
                 if version == current:
                     source = repository / "plugins/videocut-chat"
                     files = {prefix + p.relative_to(source).as_posix(): p for p in source.rglob("*")

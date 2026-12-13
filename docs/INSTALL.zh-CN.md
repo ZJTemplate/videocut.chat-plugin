@@ -4,7 +4,7 @@
 
 ## 安装本地工具
 
-要求 Python 3.11+、一个已有的素材目录，以及用于渲染授权的平台账户。当前版本为 **0.3.4**，通过本仓库或 [GitHub Release](https://github.com/ZJTemplate/videocut.chat-plugin/releases/tag/v0.3.4) 分发，未发布到 PyPI。
+要求 Python 3.11+、一个已有的素材目录，以及用于渲染授权的平台账户。当前版本为 **0.3.5**，[安装包和校验文件](../releases/v0.3.5/) 随仓库分发，未发布到 PyPI。
 
 ```bash
 git clone https://github.com/ZJTemplate/videocut.chat-plugin.git
@@ -14,6 +14,8 @@ python3 scripts/install_isolated.py \
   --allow-root "/你的素材目录" \
   --download-resources --asr --download-model
 ```
+
+启用本地语音识别时，建议使用 Python 3.11。如果当前解释器是 Python 3.15 或更高版本，安装器会优先查找已安装的 3.11、3.12、3.13 创建新环境，找不到时再尝试当前解释器。已有隔离环境会继续复用。
 
 `--allow-root` 指定允许读取的媒体目录，可重复传入；不是安装目录。安装器在 `~/.local/share/saycut-plugin` 创建私有 Python 环境，不修改全局 Python。
 
@@ -78,10 +80,10 @@ python3 "<launcher>" call saycut_preflight --json '{"transcribe":true}'
 ## 从旧版本升级
 
 1. 在克隆的仓库执行 `git pull --ff-only`，再执行 `python3 scripts/verify_release.py`。
-2. 重新运行上面的安装命令，使用 `0.3.4` wheel 和原素材目录。安装器保留现有账户配置，按新 wheel 建立独立环境。
+2. 重新运行上面的安装命令，使用 `0.3.5` wheel 和原素材目录。安装器保留现有账户配置，按新 wheel 建立独立环境。
 3. 用新生成的 `<integrations>` 配置替换宿主中 videocut.chat 对应的旧条目，保留其他 MCP 服务配置。
 4. 已安装插件的宿主还需从新的 `<integrations>/plugins/videocut-chat` 更新插件；直接安装 skill 文件夹的用户需更新整个文件夹及其 references / assets。
-5. 重新打开会话，确认插件版本为 `0.3.4`，并再次调用 `saycut_capabilities`。
+5. 重新打开会话，确认插件版本为 `0.3.5`，并再次调用 `saycut_capabilities`。
 
 GitHub 更新不会自动替换宿主缓存。不要直接修改 `~/.codex/plugins/cache` 中的文件。只更新服务端也不会改变本机 skill 版本。
 

@@ -31,13 +31,14 @@
 | 字幕与花字 | 语音识别、SRT / VTT / ASS 导入、样式预览，以及颜色、字号、位置调整 |
 | 视频编排 | 组合素材、修改字幕和时间轴，保存可继续编辑的项目修订版 |
 | 本地渲染 | 在已授权的本机运行时导出 MP4；媒体默认留在本机 |
+| 本地预览与检查 | 选取几秒导出预览，检查成片能否完整解码、时长、尺寸和帧率，提示音轨缺失和竖屏字幕遮挡风险 |
 | 云端渲染 | 用户同意上传后提交任务，查询进度并下载结果；按账户权益和用量结算 |
 | 网页微调 | 获取支持的工程交接链接，或把本地工程包导入 [网页编辑器](https://edit.videocut.chat) |
 | 工作流接入 | stdio / HTTP MCP、REST，以及可导入的 n8n 工作流 |
 
 ## 快速开始
 
-当前发布：**[v0.3.4](https://github.com/ZJTemplate/videocut.chat-plugin/releases/tag/v0.3.4)**。本地安装需要 Python 3.11+；渲染需要平台账户及对应权益。安装器可下载私有 FFmpeg / ffprobe，无需先安装系统 FFmpeg。
+仓库版本为 **[v0.3.5](releases/v0.3.5/)**。本地安装需要 Python 3.11+；渲染需要平台账户及对应权益。安装器可下载私有 FFmpeg / ffprobe，无需先安装系统 FFmpeg。
 
 ### 1. 选择字幕来源
 
@@ -78,7 +79,7 @@ python3 ~/.local/share/saycut-plugin/run.py call saycut_preflight --json '{"tran
 
 > 给这个视频加中文字幕，先展示三种可用样式。选好后在本地渲染，返回 MP4 和可编辑工程。
 
-> 把第二句字幕放大 20%，保留其他字幕和时间轴，重新导出。
+> 把第二句字幕放大 20%，其余保持原样。先给我看第 4 到 9 秒，确认后再导出全片并检查音轨。
 
 > 我同意上传这个视频进行云端处理。生成字幕视频，完成后提供可用的网页微调入口。
 
@@ -99,7 +100,7 @@ python3 ~/.local/share/saycut-plugin/run.py call saycut_preflight --json '{"tran
 - [安装、授权与升级](docs/INSTALL.zh-CN.md)
 - [接入配置与常用工具](docs/INTEGRATIONS.zh-CN.md)
 - [字幕样式与参数](plugins/videocut-chat/skills/videocut-chat-video/references/caption-styling.md)
-- [版本变更](CHANGELOG.md) · [下载与校验文件](releases/v0.3.4/)
+- [版本变更](CHANGELOG.md) · [下载与校验文件](releases/v0.3.5/)
 
 本地渲染需要 SDK 授权；云端处理需要单独的云端授权。服务端更新与本地 skill 安装包分别发布，旧安装需按升级文档更新。本仓库未声明开源许可证，运行时与平台服务的使用受相应授权约束。
 
